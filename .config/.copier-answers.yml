@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier
-_commit: v0.3.5
+_commit: v0.4.61
 _src_path: gh:LabAutomationAndScreening/copier-base-template.git
 copier_answers_directory: .config
 description: Managing Central Infrastructure of an AWS Organization
@@ -12,6 +12,7 @@ repo_org_name: LabAutomationAndScreening
 repo_org_name_for_copyright: Lab Automation & Screening
 ssh_port_number: 58573
 template_might_want_to_install_aws_ssm_port_forwarding_plugin: false
+template_might_want_to_use_helm: false
 template_might_want_to_use_python_asyncio: false
 template_might_want_to_use_vcrpy: false
 template_publishes_releases: false
