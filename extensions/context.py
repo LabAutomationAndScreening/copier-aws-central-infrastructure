@@ -40,7 +40,7 @@ class ContextUpdater(ContextHook):
         context["pulumi_command_version"] = ">=1.3.0"
         context["pulumi_github_version"] = ">=6.15.1"
         context["pulumi_okta_version"] = ">=7.1.0"
-        context["boto3_version"] = ">=1.45.1"
+        context["boto3_version"] = "==1.44.7"
         context["ephemeral_pulumi_deploy_version"] = ">=0.0.9"
         context["pydantic_version"] = ">=2.14.4"
         context["typing_extensions_version"] = ">=4.16.0"
