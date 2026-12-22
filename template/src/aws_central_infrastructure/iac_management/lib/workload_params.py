@@ -40,9 +40,13 @@ class WorkloadParams(ComponentResource):
 
 
 def load_workload_info(
-    *, exclude_central_infra_workload: bool = True
+    *,
+    exclude_central_infra_workload: bool = True,
+    aws_home_region: str | None = None,  # required outside a Pulumi program, where there is no Pulumi config
 ) -> tuple[dict[WorkloadName, AwsLogicalWorkload], dict[str, str]]:
-    ssm_client = boto3.client("ssm", region_name=get_config_str("proj:aws_org_home_region"))
+    if aws_home_region is None:
+        aws_home_region = get_config_str("proj:aws_org_home_region")
+    ssm_client = boto3.client("ssm", region_name=aws_home_region)
 
     parameters: list[ParameterMetadataTypeDef] = []
     next_token = ""
