@@ -14,5 +14,7 @@ from .github_oidc_lib import infra_preview_role_name
 from .github_oidc_lib import principal_in_org_condition
 from .pulumi_bootstrap import create_classic_providers
 from .pulumi_bootstrap import create_providers
+from .workload_aws_profiles import workload_account_aws_profile
+from .workload_aws_profiles import workload_aws_profile_roles
 from .workload_params import get_management_account_id
 from .workload_params import load_workload_info

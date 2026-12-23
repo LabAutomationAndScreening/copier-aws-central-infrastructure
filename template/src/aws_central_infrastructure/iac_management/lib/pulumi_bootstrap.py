@@ -10,17 +10,15 @@ from lab_auto_pulumi import AwsLogicalWorkload
 from pulumi import ComponentResource
 from pulumi import Resource
 from pulumi import ResourceOptions
-from pulumi.runtime import is_dry_run
 from pulumi_aws.iam import GetPolicyDocumentStatementArgs
 from pulumi_aws.iam import GetPolicyDocumentStatementConditionArgs
 from pulumi_aws.iam import GetPolicyDocumentStatementPrincipalArgs
 from pulumi_aws.iam import get_policy_document
 from pulumi_aws.organizations import get_organization
 from pulumi_aws_native import Provider
-from pulumi_aws_native import ProviderAssumeRoleArgs
 from pulumi_aws_native import ssm
 
-from .constants import CENTRAL_INFRA_REPO_NAME
+from .workload_aws_profiles import workload_account_aws_profile
 
 logger = logging.getLogger(__name__)
 
@@ -30,18 +28,13 @@ def create_classic_providers(
 ) -> dict[AwsAccountId, pulumi_aws.Provider]:
     providers: dict[AwsAccountId, pulumi_aws.Provider] = {}
     organization_home_region = get_config_str("proj:aws_org_home_region")
-    role_type = "Preview" if is_dry_run() else "Deploy"
     for account in aws_accounts:
-        role_arn = f"arn:aws:iam::{account.id}:role/Infra{role_type}--{CENTRAL_INFRA_REPO_NAME}"
-        assume_role = pulumi_aws.ProviderAssumeRoleArgs(role_arn=role_arn, session_name="pulumi")
         provider = pulumi_aws.Provider(
             f"central-infra-classic-provider-for-{account.name}",
-            assume_roles=[assume_role],
+            profile=workload_account_aws_profile(account),
             allowed_account_ids=[account.id],
             region=organization_home_region,
-            opts=ResourceOptions(
-                parent=parent
-            ),  # TODO: figure out how to stop so much false positive diff showing up in Pulumi Preview. Using ignore_changes doesn't work for this provider, even though it seems to for Native Provider
+            opts=ResourceOptions(parent=parent),
         )
         providers[account.id] = provider
 
@@ -51,16 +44,13 @@ def create_classic_providers(
 def create_providers(*, aws_accounts: list[AwsAccountInfo], parent: Resource) -> dict[AwsAccountId, Provider]:
     providers: dict[AwsAccountId, Provider] = {}
     organization_home_region = get_config_str("proj:aws_org_home_region")
-    role_type = "Preview" if is_dry_run() else "Deploy"
     for account in aws_accounts:
-        role_arn = f"arn:aws:iam::{account.id}:role/Infra{role_type}--{CENTRAL_INFRA_REPO_NAME}"
-        assume_role = ProviderAssumeRoleArgs(role_arn=role_arn, session_name="pulumi")
         provider = Provider(
             f"central-infra-native-provider-for-{account.name}",
-            assume_role=assume_role,
+            profile=workload_account_aws_profile(account),
             allowed_account_ids=[account.id],
             region=organization_home_region,
-            opts=ResourceOptions(parent=parent, ignore_changes=["assume_role"]),
+            opts=ResourceOptions(parent=parent),
         )
         providers[account.id] = provider
 

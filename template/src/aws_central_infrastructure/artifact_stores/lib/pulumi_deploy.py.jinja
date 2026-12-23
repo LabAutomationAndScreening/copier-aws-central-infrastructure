@@ -1,7 +1,10 @@
 {% raw %}import logging
+from functools import partial
 
 from ephemeral_pulumi_deploy import run_cli
 from pulumi.automation import ConfigValue
+
+from aws_central_infrastructure.iac_management.lib import workload_aws_profile_roles
 
 from .program import pulumi_program
 
@@ -22,7 +25,12 @@ def generate_stack_config() -> dict[str, str | ConfigValue]:
 
 
 def main() -> None:
-    run_cli(stack_config=generate_stack_config(), pulumi_program=pulumi_program)
+    stack_config = generate_stack_config()
+    run_cli(
+        stack_config=stack_config,
+        pulumi_program=pulumi_program,
+        aws_profile_roles=partial(workload_aws_profile_roles, stack_config=stack_config),
+    )
 
 
 if __name__ == "__main__":
