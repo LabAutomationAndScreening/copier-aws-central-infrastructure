@@ -120,7 +120,7 @@ jobs:
     name: Pre-commit
     uses: ./.github/workflows/pre-commit.yaml
     permissions:
-      contents: write # needed for mutex
+      contents: read # needed to check out the code
       id-token: write # needed to assume OIDC roles (e.g. for downloading from CodeArtifact)
     with:
       python-version: {% endraw %}{{ python_version }}{% raw %}
@@ -146,7 +146,7 @@ jobs:
     if: needs.check-skip-duplicate.outputs.should-run == 'true'
     uses: ./.github/workflows/pulumi-aws.yml
     permissions:
-      contents: write # needed for mutex
+      contents: read # needed to check out the code
       id-token: write # needed to assume OIDC roles (e.g. for downloading from CodeArtifact)
       pull-requests: write # needed to post the preview on the PR as a comment
     needs: [ unit-test, check-skip-duplicate ]
@@ -167,7 +167,7 @@ jobs:
     if: needs.check-skip-duplicate.outputs.should-run == 'true'
     uses: ./.github/workflows/pulumi-aws.yml
     permissions:
-      contents: write # needed for mutex
+      contents: read # needed to check out the code
       id-token: write # needed to assume OIDC roles (e.g. for downloading from CodeArtifact)
       pull-requests: write # needed to post the preview on the PR as a comment
     needs: [ unit-test, check-skip-duplicate ]
@@ -182,7 +182,7 @@ jobs:
       PULUMI_UP: ${{ github.ref == 'refs/heads/main' }}
       PULUMI_UP_ROLE_NAME: InfraDeploy--{% endraw %}{{ repo_name }}{% raw %}
       AWS_ACCOUNT_ID: "{% endraw %}{{ aws_production_account_id }}{% raw %}"
-      ADDITIONAL_MUTEX_SUFFIX: github
+      ADDITIONAL_LOCK_SUFFIX: github
       SHOW_PREVIEW_COMMENT_ON_PR: ${{ github.event_name == 'pull_request' }}{% endraw %}{% if use_repo_secret_for_github_iac_tokens %}{% raw %}
     secrets:
       iac-github-api-tokens: ${{ secrets.IAC_GITHUB_API_TOKENS }}{% endraw %}{% endif %}{% endif %}{% if manage_okta %}{% raw %}
@@ -191,7 +191,7 @@ jobs:
     if: needs.check-skip-duplicate.outputs.should-run == 'true'
     uses: ./.github/workflows/pulumi-aws.yml
     permissions:
-      contents: write # needed for mutex
+      contents: read # needed to check out the code
       id-token: write # needed to assume OIDC roles (e.g. for downloading from CodeArtifact)
       pull-requests: write # needed to post the preview on the PR as a comment
     needs: [ unit-test, check-skip-duplicate ]
@@ -206,14 +206,14 @@ jobs:
       PULUMI_UP: ${{ github.ref == 'refs/heads/main' }}
       PULUMI_UP_ROLE_NAME: InfraDeploy--{% endraw %}{{ repo_name }}{% raw %}
       AWS_ACCOUNT_ID: "{% endraw %}{{ aws_production_account_id }}{% raw %}"
-      ADDITIONAL_MUTEX_SUFFIX: okta
+      ADDITIONAL_LOCK_SUFFIX: okta
       SHOW_PREVIEW_COMMENT_ON_PR: ${{ github.event_name == 'pull_request' }}{% endraw %}{% endif %}{% raw %}
 
   central-networking-pulumi:
     if: needs.check-skip-duplicate.outputs.should-run == 'true'
     uses: ./.github/workflows/pulumi-aws.yml
     permissions:
-      contents: write # needed for mutex
+      contents: read # needed to check out the code
       id-token: write # needed to assume OIDC roles (e.g. for downloading from CodeArtifact)
       pull-requests: write # needed to post the preview on the PR as a comment
     needs: [ iac-management-pulumi, check-skip-duplicate ]
@@ -234,7 +234,7 @@ jobs:
     if: needs.check-skip-duplicate.outputs.should-run == 'true'
     uses: ./.github/workflows/pulumi-aws.yml
     permissions:
-      contents: write # needed for mutex
+      contents: read # needed to check out the code
       id-token: write # needed to assume OIDC roles (e.g. for downloading from CodeArtifact)
       pull-requests: write # needed to post the preview on the PR as a comment
     needs: [ iac-management-pulumi, central-networking-pulumi, check-skip-duplicate ] # spinning up AMI builders depends on central-networking
@@ -256,7 +256,7 @@ jobs:
     if: needs.check-skip-duplicate.outputs.should-run == 'true'
     uses: ./.github/workflows/pulumi-aws.yml
     permissions:
-      contents: write # needed for mutex
+      contents: read # needed to check out the code
       id-token: write # needed to assume OIDC roles (e.g. for downloading from CodeArtifact)
       pull-requests: write # needed to post the preview on the PR as a comment
     needs: [ iac-management-pulumi, artifact-stores-pulumi, check-skip-duplicate ] # Identity Center depends on outputs from the Artifact Stores stack to set up permission sets
